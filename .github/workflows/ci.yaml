@@ -16,17 +16,24 @@ jobs:
           python3-ephem \
           python3-mock \
           python3-mysqldb \
-          python3-pil \
-          python3-pillow \
           python3-serial \
           python3-usb \
           python3-pip \
           mariadb-client \
           mariadb-server \
-          rsync \
-          sqlite
+          rsync
+        sudo locale-gen de_DE.UTF-8
+        sudo locale-gen en_US.UTF-8
+        sudo update-locale
 
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v5
+
+    - name: pip install
+      run: |
+        python3 -m pip install --user "Pillow>=9.2"
+        python3 -m pip install --user mkdocs
+        python3 -m pip install --user mkdocs-material
+        python3 -m pip install --user pytest
 
     - name: Setup tests
       run: |
@@ -34,11 +41,13 @@ jobs:
 
     - name: Launch tests
       run: |
+        export LANG=en_US.UTF-8
         make test
 
     - name: Archive test-results
       if: success() || failure()
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v6
       with:
         name: test-results
-        path: build/test-results
+        path: |
+          /var/tmp/weewx-test/weewx-ci.log
